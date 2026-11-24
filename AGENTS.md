@@ -1,3 +1,32 @@
+# Alcor Device Farm · Agent 持久记忆
+
+> GitHub：`k2736680-kerr/alcor_device_farm`（`~/AutoTestTools/Projects/alcor_device_farm`）
+
+## 是什么
+
+Alcor 评估体系中的**设备域**：Device Scheduler、宿主机、Docker Emulator、STF、Appium Endpoint、Device Farm Console。**不是**第二套 Case/Run/Eval 平台（业务在 Alcor + Worker Adapter）。
+
+- 开发分支：`codex/device-farm-v2`（见 README）
+- 首个真实负载联调：`dafit_auto_platform`
+
+## 怎么跑 / 验证
+
+以 `README.md`、`docs/05_step_by_step_implementation.md`、`docs/07_acceptance_test_plan.md` 为准。MVP 验收要真实 STF/Appium/DaFit，Mock 不能替代。
+
+部署与运维：`deploy/` 子 README（server、stf、control-plane 等）。
+
+## Mac 注意
+
+- **主要开发与验收在 Linux 宿主机 / KVM / Docker**；Mac 适合读文档、改 Go/前端、跑部分单元测。
+- 文档中旧路径 `D:/AutoTestTools/Projects/Alcor` 在 Mac 改为 `~/AutoTestTools/Projects/Alcor`。
+- SSH/密钥放 `~/AutoTestTools/Secrets/Ssh/`，名称见 `deploy/server/secrets/README.md`，勿写入 AGENTS 值。
+
+## Secrets（仅位置）
+
+- `deploy/server/secrets/` — 模板与说明，真实值本机挂载
+
+---
+
 # 项目开发强制规则
 
 1. 修改或新增代码前，必须阅读：
@@ -19,8 +48,8 @@
    - `docs/adr/0008_single_emulator_acceptance_profile.md`
    - `docs/adr/0009_device_farm_control_console.md`
 2. 开发前必须先搜索以下现有项目，确认没有可直接复用的能力：
-   - `D:/AutoTestTools/Projects/Alcor`
-   - `D:/AutoTestTools/Projects/dafit_auto_platform`
+   - `~/AutoTestTools/Projects/Alcor`（旧：`D:/AutoTestTools/Projects/Alcor`）
+   - `~/AutoTestTools/Projects/dafit_auto_platform`
 3. 本项目只实现设备域。禁止新增新版 Alcor 业务域的 Case、Dataset、Target、Config、Run、RunAttempt、评分、业务报告、Artifact 业务索引和发布门禁。
 4. 禁止在本项目重写 DaFit 已有的 Appium WebDriver 执行、页面对象、元素动作、断言、证据、Runner 和 HTML/JSON 报告。
 5. STF 只通过 Adapter 使用。禁止重写 STF 的远程看屏、设备日志、文件管理、claim、release 和 remoteConnect。
