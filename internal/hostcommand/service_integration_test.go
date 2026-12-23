@@ -50,6 +50,38 @@ func TestHeartbeatBringsOfflineHostOnline(t *testing.T) {
 	}
 }
 
+func TestHeartbeatRewritesHostAddressNameAndPool(t *testing.T) {
+	db := openTestDatabase(t)
+	seedHost(t, db)
+	if _, err := db.Pool().Exec(context.Background(), `UPDATE device_hosts SET name='安卓宿主机 - 10.0.30.171', address='10.0.30.171' WHERE id='host_000000000000001'`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Pool().Exec(context.Background(), `INSERT INTO device_pools
+		(id,name,platform,default_lease_seconds,max_lease_seconds,max_concurrency,status)
+		VALUES ('pool_000000000000001','android-10.0.30.171','android',300,3600,1,'active')`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := hostcommand.New(db).Heartbeat(context.Background(), "host_000000000000001", hostcommand.HeartbeatInput{
+		AgentTime: time.Now().UTC(), Capacity: map[string]any{"device_slots": 1},
+		Environment: map[string]any{"address": "10.0.30.7"},
+		Devices: []hostcommand.DiscoveredDevice{{ProviderRef: "container-1", Serial: "10.0.30.7:32769",
+			LifecycleStatus: "stopped", HealthStatus: "unknown"}},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	var hostName, hostAddress, poolName string
+	if err := db.Pool().QueryRow(context.Background(), `SELECT name,COALESCE(address,'') FROM device_hosts WHERE id='host_000000000000001'`).
+		Scan(&hostName, &hostAddress); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Pool().QueryRow(context.Background(), `SELECT name FROM device_pools WHERE id='pool_000000000000001'`).Scan(&poolName); err != nil {
+		t.Fatal(err)
+	}
+	if hostName != "安卓宿主机 - 10.0.30.7" || hostAddress != "10.0.30.7" || poolName != "android-10.0.30.7" {
+		t.Fatalf("host=%s address=%s pool=%s", hostName, hostAddress, poolName)
+	}
+}
+
 func TestHeartbeatDoesNotMaskSTFUnhealthyState(t *testing.T) {
 	db := openTestDatabase(t)
 	seedHost(t, db)

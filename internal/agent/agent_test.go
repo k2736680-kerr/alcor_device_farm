@@ -154,7 +154,7 @@ func TestAgentHeartbeatUsesMeasuredCapacityInsteadOfCommandConcurrency(t *testin
 	runtime, err := agent.New(agent.Config{
 		HostID: "host_000000000000001", ProviderType: "mock", HeartbeatInterval: 10 * time.Millisecond,
 		LeaseSeconds: 30, WaitSeconds: 1, Concurrency: 1, CommandTimeout: time.Second, ShutdownTimeout: time.Second,
-		Capacity: map[string]any{"device_slots": 1}, CapacityProbe: fakeCapacityProbe{},
+		Capacity: map[string]any{"device_slots": 1}, CapacityProbe: fakeCapacityProbe{}, AdvertiseHost: "10.0.30.7",
 	}, client, providermock.New(providermock.Config{}), slog.New(slog.NewTextHandler(io.Discard, nil)))
 	if err != nil {
 		t.Fatal(err)
@@ -170,7 +170,7 @@ func TestAgentHeartbeatUsesMeasuredCapacityInsteadOfCommandConcurrency(t *testin
 	client.mu.Lock()
 	defer client.mu.Unlock()
 	if client.lastHeartbeat.Capacity["resource_model"] != "dynamic_v1" || client.lastHeartbeat.Capacity["device_slots"] != nil ||
-		client.lastHeartbeat.Environment["gpu_render"] != true {
+		client.lastHeartbeat.Environment["gpu_render"] != true || client.lastHeartbeat.Environment["address"] != "10.0.30.7" {
 		t.Fatalf("heartbeat=%+v", client.lastHeartbeat)
 	}
 }

@@ -192,6 +192,13 @@ func (service *Service) Heartbeat(ctx context.Context, hostID string, input Hear
 	if err != nil {
 		return HeartbeatResult{}, ErrInvalidArgument
 	}
+	hostAddress, err := reportedHostAddress(input.Environment)
+	if err != nil {
+		return HeartbeatResult{}, ErrInvalidArgument
+	}
+	if hostAddress == "" {
+		hostAddress = inferHostAddressFromDevices(input.Devices)
+	}
 	if sessionFenceEndpoint != nil {
 		input.Environment["session_fence_endpoint"] = *sessionFenceEndpoint
 	}
@@ -279,6 +286,9 @@ func (service *Service) Heartbeat(ctx context.Context, hostID string, input Hear
 			if err := service.quarantineMissingIOSDevices(ctx, tx, hostID, seenRefs, now); err != nil {
 				return err
 			}
+		}
+		if err := syncHostAddress(ctx, tx, hostID, hostAddress, now); err != nil {
+			return err
 		}
 		result = HeartbeatResult{HostID: hostID, Status: string(target), ReceivedAt: now, Devices: len(input.Devices)}
 		return nil

@@ -171,6 +171,7 @@ func main() {
 		ImagePrepareTimeout: *imagePrepareTimeout,
 		ShutdownTimeout:     30 * time.Second,
 		Capacity:            map[string]any{"device_slots": *concurrency}, Environment: agentEnvironment,
+		AdvertiseHost: strings.TrimSpace(*dockerAdvertiseHost),
 		CapacityProbe: capacityProbe, STFADBRegistrar: stfRegistrar,
 		ImagePreparer: imagePreparer, EnvironmentProbe: environmentProbe,
 	}, client, deviceProvider, logger)

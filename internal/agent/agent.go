@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"maps"
+	"net"
 	"runtime"
 	"strings"
 	"sync"
@@ -52,6 +53,7 @@ type Config struct {
 	EnvironmentSnapshotMaxAge time.Duration
 	Capacity                  map[string]any
 	Environment               map[string]any
+	AdvertiseHost             string
 	CapacityProbe             CapacityProbe
 	EnvironmentProbe          EnvironmentProbe
 	STFADBRegistrar           EndpointRegistrar
@@ -296,6 +298,9 @@ func (agent *Agent) sendHeartbeat(ctx context.Context) error {
 	capacity, environment := agent.config.Capacity, map[string]any{
 		"provider": agent.config.ProviderType, "host_os": hostOS, "host_arch": runtime.GOARCH,
 		"provider_inventory_complete": err == nil,
+	}
+	if address := canonicalAdvertiseHost(agent.config.AdvertiseHost); address != "" {
+		environment["address"] = address
 	}
 	for key, value := range agent.config.Environment {
 		environment[key] = value
@@ -981,6 +986,14 @@ func snapshotResult(snapshot providers.Snapshot) map[string]any {
 		},
 		"health": healthResult(snapshot.Health),
 	}
+}
+
+func canonicalAdvertiseHost(value string) string {
+	ip := net.ParseIP(strings.TrimSpace(value))
+	if ip == nil {
+		return ""
+	}
+	return ip.String()
 }
 
 func healthResult(health providers.Health) map[string]any {
