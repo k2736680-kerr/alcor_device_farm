@@ -679,9 +679,11 @@ export function DevicesPage({ role = 'admin' }: DevicesPageProps) {
   const platformFilter = platformView === 'all' ? {} : { platform: platformView }
   const availableCountQuery = useListDevices({ page: 1, page_size: 1, ...platformFilter, lifecycle_status: 'ready', health_status: 'healthy' }, deviceQueryOptions)
   const busyCountQuery = useListDevices({ page: 1, page_size: 1, ...platformFilter, lifecycle_status: 'busy' }, deviceQueryOptions)
+  const reservedCountQuery = useListDevices({ page: 1, page_size: 1, ...platformFilter, lifecycle_status: 'reserved' }, deviceQueryOptions)
   const quarantinedCountQuery = useListDevices({ page: 1, page_size: 1, ...platformFilter, lifecycle_status: 'quarantined' }, deviceQueryOptions)
   const availableCount = unwrapPage<Device>(availableCountQuery.data)?.total ?? 0
   const busyCount = unwrapPage<Device>(busyCountQuery.data)?.total ?? 0
+  const reservedCount = unwrapPage<Device>(reservedCountQuery.data)?.total ?? 0
   const quarantinedCount = unwrapPage<Device>(quarantinedCountQuery.data)?.total ?? 0
   const viewFilter =
     view === 'available' ? { lifecycle_status: 'ready' as const, health_status: 'healthy' as const }
@@ -690,7 +692,7 @@ export function DevicesPage({ role = 'admin' }: DevicesPageProps) {
     : {}
   const query = useListDevices({ page, page_size: pageSize, ...platformFilter, ...viewFilter }, deviceQueryOptions)
   const result = unwrapPage<Device>(query.data)
-  const supportingQueries = [imagesQuery, hostsQuery, poolsQuery, availableCountQuery, busyCountQuery, quarantinedCountQuery]
+  const supportingQueries = [imagesQuery, hostsQuery, poolsQuery, availableCountQuery, busyCountQuery, reservedCountQuery, quarantinedCountQuery]
   const supportingError = supportingQueries.find((item) => item.isError)
 
   return (
@@ -739,7 +741,7 @@ export function DevicesPage({ role = 'admin' }: DevicesPageProps) {
               value={view}
               options={[
                 { label: `可用设备（${availableCount}）`, value: 'available' },
-                { label: `使用中（${busyCount}）`, value: 'busy' },
+                { label: reservedCount > 0 ? `使用中（${busyCount}，另有 ${reservedCount} 台已预约）` : `使用中（${busyCount}）`, value: 'busy' },
                 { label: `故障（${quarantinedCount}）`, value: 'quarantined' },
               ]}
               onChange={(nextView) => {
