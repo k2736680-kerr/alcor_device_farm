@@ -96,6 +96,7 @@ export function RemoteControlProvider({
   const remotePopup = useRef<Window | null>(null)
   const endingRemote = useRef(false)
   const remoteAttempt = useRef(0)
+  const activeDeviceId = useRef<string | null>(restored?.id ?? null)
   // 记录弹窗最后一次实际导航到的入口 URL。入口 URL 每次轮询都是现签的
   // （token 含预约 ID 与过期时间），若发现「待导航 URL === 已导航 URL」，
   // 说明它来自上一次预约的残留 —— 二次导航必然 401，直接跳过。
@@ -135,14 +136,16 @@ export function RemoteControlProvider({
     // 预约作废）。若不清掉，重连同一台设备时该查询一恢复 enabled 就会同步返回
     // 旧 URL，下面的导航 effect 会把它推给弹窗 —— 用户看到的将是一次必 401 的
     // 死链，且 opened 标记置位后新 URL 永远不会再导航。
-    let lastDeviceId: string | null = null
-    try {
-      const stored = window.sessionStorage.getItem(storedDeviceKey)
-      if (stored) {
-        lastDeviceId = (JSON.parse(stored) as { id?: string }).id ?? null
+    let lastDeviceId: string | null = activeDeviceId.current
+    if (!lastDeviceId) {
+      try {
+        const stored = window.sessionStorage.getItem(storedDeviceKey)
+        if (stored) {
+          lastDeviceId = (JSON.parse(stored) as { id?: string }).id ?? null
+        }
+      } catch {
+        lastDeviceId = null
       }
-    } catch {
-      lastDeviceId = null
     }
     if (lastDeviceId) {
       queryClient.removeQueries({ queryKey: getGetIntegratedDeviceRemoteControlQueryKey(lastDeviceId) })
@@ -156,6 +159,8 @@ export function RemoteControlProvider({
       }
     }
     remotePopup.current = null
+    activeDeviceId.current = null
+    navigatedUrl.current = null
     endingRemote.current = false
     remoteAttempt.current += 1
     window.sessionStorage.removeItem(storedDeviceKey)
@@ -213,6 +218,8 @@ export function RemoteControlProvider({
       ? '正在预约设备并连接 iOS 远程画面，请稍候…'
       : '正在预约设备并连接 STF，请稍候…'
     remotePopup.current = popup
+    activeDeviceId.current = device.id
+    navigatedUrl.current = null
     endingRemote.current = false
     const attempt = ++remoteAttempt.current
     setRemoteState({ device, popup, started: false, opened: false, startedAt: Date.now() })
