@@ -639,10 +639,16 @@ export function DevicesPage({ role = 'admin' }: DevicesPageProps) {
         return (
           <Space direction="vertical" size={0}>
             <Typography.Text>{value ?? pool.name}</Typography.Text>
-            {!pool.base_device_id && !device.is_pool_base && (
-              <span className="table-secondary">
-                扩容模板：<Typography.Text type="warning">未设置，自动扩容已暂停</Typography.Text>
-              </span>
+            {pool.fresh_vm_per_run ? (
+              <span className="table-secondary">按需拉起，用完销毁</span>
+            ) : !pool.base_device_id && !device.is_pool_base && (
+              pool.default_image_id ? (
+                <span className="table-secondary">按默认镜像自动扩容</span>
+              ) : (
+                <span className="table-secondary">
+                  扩容模板：<Typography.Text type="warning">未设置，自动扩容已暂停</Typography.Text>
+                </span>
+              )
             )}
           </Space>
         )
