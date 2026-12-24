@@ -52,8 +52,8 @@ a { color: inherit; }
 .resource-card .ant-table-tbody > tr > td { color: #475569; }
 .resource-card .ant-table-tbody > tr:hover > td { background: #f8fbff !important; }
 .resource-card .ant-pagination { margin: 0; padding: 14px 18px; border-top: 1px solid #edf1f7; background: #fbfcfe; }
-.primary-resource { display: flex; flex-direction: column; gap: 2px; }
-.primary-resource small { color: #8a97a8; }
+.primary-resource { display: flex; flex-direction: column; gap: 3px; line-height: 1.45; }
+.primary-resource small { color: #8a97a8; line-height: 1.4; }
 .table-secondary { color: #7b889a; font-size: 12px; }
 .capacity-cell { display: flex; align-items: baseline; gap: 5px; white-space: nowrap; }
 .capacity-cell strong { color: #101b2d; font-size: 18px; }

@@ -79,6 +79,9 @@ function capabilityObject(host: DeviceHost, key: string): Record<string, unknown
 }
 
 function hostReadiness(host: DeviceHost) {
+  if (host.status !== 'online') {
+    return <Tag color="red">自动化未就绪</Tag>
+  }
   if (host.host_os === 'macos') {
     const readiness = capabilityObject(host, 'host_readiness')
     return readiness?.ready === true ? <Tag color="green">自动化就绪</Tag> : <Tag color="red">自动化未就绪</Tag>
@@ -207,6 +210,9 @@ export function HostsPage({ role = 'admin' }: { role?: ConsoleRole }) {
           <Typography.Text strong>{value}</Typography.Text>
           <small>{host.host_os === 'macos' ? 'macOS / iOS' : 'Linux / Android'} · {host.host_arch}</small>
           <small>{hostTypeLabel(host.host_type)}</small>
+          {host.status !== 'online' && host.last_heartbeat_at && (
+            <small style={{ color: '#cf1322' }}>上次心跳：{formatTime(host.last_heartbeat_at)}</small>
+          )}
         </div>
       ),
     },
@@ -214,7 +220,11 @@ export function HostsPage({ role = 'admin' }: { role?: ConsoleRole }) {
       title: '运行与调度', key: 'operation', width: 190, render: (_, host) => (
         <Space size={[4, 4]} wrap>
           <Tag color={host.status === 'online' ? 'green' : host.status === 'draining' ? 'orange' : 'red'}>{hostStatusLabel(host.status)}</Tag>
-          {host.draining ? <Tag color="orange">暂停接单</Tag> : <Tag color="blue">接受调度</Tag>}
+          {host.draining
+            ? <Tag color="orange">暂停接单</Tag>
+            : host.status === 'online'
+              ? <Tag color="blue">接受调度</Tag>
+              : <Tag color="default">暂不可调度</Tag>}
           {hostReadiness(host)}
         </Space>
       ),
